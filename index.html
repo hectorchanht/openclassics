@@ -88,11 +88,12 @@ a{color:#e8b34b}
 
 <footer>
 <p data-en="OpenClassics is a Dawn Studio programme in Open School — free forever, for everyone. The Lives play at " data-zh="OpenClassics 係 Dawn Studio 喺開放學校嘅計劃 — 永遠免費，俾所有人。眾生命喺呢度玩："></p>
-<p><a href="https://dawnbuddha.dawnstudio.app/">Dawn Buddha — 眾生命 The Lives</a> · <a href="https://dawnstudio.app/">Dawn Studio</a></p>
+<p><a id="footDb" href="https://dawnbuddha.dawnstudio.app/">Dawn Buddha — 眾生命 The Lives</a> · <a href="https://dawnstudio.app/">Dawn Studio</a></p>
 </footer>
 </main>
 <script>
-var L="en";
+var L="en";try{var _p=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dawn-lang");if(_p==="zh"||_p==="en"){L=_p;localStorage.setItem("dawn-lang",L)}}catch(e){}
+function DB(id){return "https://dawnbuddha.dawnstudio.app/?life="+id+"&lang="+L}
 var LIVES=[
 {id:"buddha",en:"Siddhartha — the Buddha",zh:"悉達多 — 佛陀",enE:"Palace, four sights, the leaving, the tree, the sutras, the holy places — 12 chapters.",zhE:"宮殿、四門、出家、菩提樹、經典、四聖地 — 12 章。",tagEn:"BUDDHISM · THE FIRST LIFE",tagZh:"佛教 · 第一個生命"},
 {id:"nagarjuna",en:"Nagarjuna",zh:"龍樹菩薩",enE:"The undefeated debater who learned that emptiness is not nothing.",zhE:"無敵論師，學識空唔係冇。",tagEn:"BUDDHISM · MADHYAMAKA",tagZh:"佛教 · 中觀"},
@@ -122,7 +123,7 @@ function apply(){
   var tg=document.createElement("span");tg.className="tag";tg.textContent=L==="en"?v.tagEn:v.tagZh;d.appendChild(tg);
   var h=document.createElement("h3");h.textContent=L==="en"?v.en:v.zh;d.appendChild(h);
   var e=document.createElement("p");e.className="ess";e.textContent=L==="en"?v.enE:v.zhE;d.appendChild(e);
-  var a=document.createElement("a");a.className="btn";a.href="https://dawnbuddha.dawnstudio.app/?life="+v.id;a.textContent=L==="en"?"Walk this life →":"行呢個生命 →";d.appendChild(a);
+  var a=document.createElement("a");a.className="btn";a.href=DB(v.id);a.textContent=L==="en"?"Walk this life →":"行呢個生命 →";d.appendChild(a);
   lg.appendChild(d)});
  var cg=document.getElementById("classicsGrid");cg.innerHTML="";
  CLASSICS.forEach(function(c){
@@ -131,14 +132,15 @@ function apply(){
   var h=document.createElement("h3");h.textContent=L==="en"?c.en:c.zh;d.appendChild(h);
   var e=document.createElement("p");e.className="ess";e.textContent=L==="en"?c.enE:c.zhE;d.appendChild(e);
   var q=document.createElement("p");q.className="quote";q.textContent=L==="en"?c.qEn:c.qZh;d.appendChild(q);
-  if(c.life){var v=lifeName(c.life);var a=document.createElement("a");a.className="btn ghost";a.href="https://dawnbuddha.dawnstudio.app/?life="+c.life;a.textContent=L==="en"?("First, live: "+v.en+" →"):("先活："+v.zh+" →");d.appendChild(a)}
+  if(c.life){var v=lifeName(c.life);var a=document.createElement("a");a.className="btn ghost";a.href=DB(c.life);a.textContent=L==="en"?("First, live: "+v.en+" →"):("先活："+v.zh+" →");d.appendChild(a)}
   cg.appendChild(d)});
+ var fd=document.getElementById("footDb");if(fd)fd.href="https://dawnbuddha.dawnstudio.app/?lang="+L;
  var now=new Date();var idx=(now.getFullYear()*12+now.getMonth())%LIVES.length;var m=LIVES[idx];
  document.getElementById("monthName").textContent=L==="en"?m.en:m.zh;
  document.getElementById("monthLine").textContent=L==="en"?m.enE:m.zhE;
- var mb=document.getElementById("monthBtn");mb.href="https://dawnbuddha.dawnstudio.app/?life="+m.id;mb.textContent=L==="en"?"Begin this month's life →":"開始本月生命 →";
+ var mb=document.getElementById("monthBtn");mb.href=DB(m.id);mb.textContent=L==="en"?"Begin this month's life →":"開始本月生命 →";
 }
-document.getElementById("langBtn").onclick=function(){L=L==="en"?"zh":"en";apply()};
+document.getElementById("langBtn").onclick=function(){L=L==="en"?"zh":"en";try{localStorage.setItem("dawn-lang",L)}catch(e){}apply()};
 apply();
 </script>
 </body></html>

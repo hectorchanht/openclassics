@@ -1,0 +1,21 @@
+{
+  "$schema-note": "Props for the ONE shared Dawn chrome (https://dawnstudio.app/lib/dawn-chrome/v1/dawn-chrome.mjs). Edit here, then `node scripts/dawn-chrome.mjs sync`; CI runs `check`.",
+  "brand": {
+    "name": "OpenClassics",
+    "logo": "/favicon.svg",
+    "href": "/"
+  },
+  "accent": "#e8b34b",
+  "header": {
+    "actions": "<button class=\"lang\" id=\"langBtn\" type=\"button\">繁中</button>"
+  },
+  "footer": {
+    "links": [],
+    "tagline": "<strong>OpenClassics</strong> · <span data-en=\"OpenClassics is a Dawn Studio programme in Open School — free forever, for everyone. The Lives play at \" data-zh=\"OpenClassics 係 Dawn Studio 喺開放學校嘅計劃 — 永遠免費，俾所有人。眾生命喺呢度玩：\"></span><a id=\"footDb\" href=\"https://dawnbuddha.dawnstudio.app/\">Dawn Buddha — 眾生命 The Lives</a>"
+  },
+  "pages": [
+    "index.html"
+  ],
+  "maxWidth": "724px",
+  "inset": "18px"
+}

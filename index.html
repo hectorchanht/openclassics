@@ -44,11 +44,44 @@ button.lang{float:right;background:#1d1a12;color:#e8b34b;border:1px solid #e8b34
 a.btn{display:inline-block;margin-top:auto;background:#e8b34b;color:#191204;font-weight:700;border-radius:999px;padding:9px 16px;text-decoration:none;font-size:15px;text-align:center}
 a.btn.ghost{background:transparent;color:#e8b34b;border:1px solid #e8b34b}
 .locked{opacity:.55}
-footer{margin-top:44px;color:#9a97a3;font-size:14px}
 a{color:#e8b34b}
-</style></head>
-<body><main>
-<button class="lang" id="langBtn" type="button">繁中</button>
+</style><!--dawn-chrome:style-->
+<style data-dawn-chrome="style" data-v="1">
+header.dawn-header[data-dawn-chrome],footer.dawn-footer[data-dawn-chrome]{box-sizing:border-box;display:block;position:relative;width:100%;max-width:none;min-height:0;margin:0;padding:14px var(--dawn-pad,20px);background:var(--dawn-bg,transparent);color:inherit;font:inherit;border:0;flex:none}
+header.dawn-header[data-dawn-chrome]{margin-bottom:var(--dawn-gap,0);border-bottom:1px solid var(--dawn-line,color-mix(in srgb,currentColor 14%,transparent))}
+header.dawn-header--fixed[data-dawn-chrome]{position:fixed;top:0;left:0;right:0;z-index:50;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+header.dawn-header--sticky[data-dawn-chrome]{position:sticky;top:0;z-index:50;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.dawn-header__inner,.dawn-footer__inner{max-width:var(--dawn-max,1080px);margin:0 auto}
+.dawn-header__inner{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px;min-height:44px}
+.dawn-header[data-dawn-chrome] .dawn-header__brand{display:inline-flex;align-items:center;gap:10px;margin-right:auto;color:inherit;font-weight:800;letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+.dawn-header__brand img{width:32px;height:32px;border-radius:8px;flex:none}
+.dawn-header__nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0}
+.dawn-header[data-dawn-chrome] .dawn-header__nav a{color:inherit;opacity:.75;font-weight:600;text-decoration:none;white-space:nowrap}
+.dawn-header[data-dawn-chrome] .dawn-header__nav a:hover,.dawn-header[data-dawn-chrome] .dawn-header__nav a:focus-visible{opacity:1;color:var(--dawn-accent,inherit)}
+.dawn-header__actions{display:flex;align-items:center;gap:8px}
+@media (max-width:640px){.dawn-header__nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}}
+footer.dawn-footer[data-dawn-chrome]{margin-top:48px;padding-top:26px;padding-bottom:40px;border-top:1px solid var(--dawn-line,color-mix(in srgb,currentColor 14%,transparent));font-size:.875rem;line-height:1.6}
+.dawn-footer__inner{display:flex;flex-direction:column;gap:10px}
+.dawn-footer[data-dawn-chrome] p{margin:0;color:inherit}
+.dawn-footer__links,.dawn-footer__fleet{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0}
+.dawn-footer[data-dawn-chrome] a{color:inherit;opacity:.75;text-decoration:none}
+.dawn-footer[data-dawn-chrome] a:hover,.dawn-footer[data-dawn-chrome] a:focus-visible{opacity:1;color:var(--dawn-accent,inherit)}
+.dawn-footer[data-dawn-chrome] .dawn-footer__fleet a:first-child{font-weight:700;opacity:.9}
+.dawn-footer[data-dawn-chrome] .dawn-footer__legal{opacity:.6}
+</style>
+<!--/dawn-chrome:style-->
+</head>
+<body>
+<!--dawn-chrome:header-->
+<header class="dawn-header" data-dawn-chrome="header" style="--dawn-accent:#e8b34b;--dawn-max:724px;--dawn-pad:18px">
+  <div class="dawn-header__inner">
+    <a class="dawn-header__brand" href="/" aria-label="OpenClassics home"><img src="/favicon.svg" alt="" width="32" height="32"><span>OpenClassics</span></a>
+    <div class="dawn-header__actions"><button class="lang" id="langBtn" type="button">繁中</button></div>
+  </div>
+</header>
+<!--/dawn-chrome:header-->
+<main>
+
 <p class="small" data-en="DAWN STUDIO · OPEN SCHOOL · THE ATHENS ACADEMY OF EVERY TRADITION" data-zh="DAWN STUDIO · 開放學校 · 各傳統嘅雅典學院"></p>
 <h1 data-en="OpenClassics" data-zh="OpenClassics 經典學院"></h1>
 <p class="sub" data-en="Live the life first. Then read their classics." data-zh="先活一生，再讀其經。"></p>
@@ -86,11 +119,17 @@ a{color:#e8b34b}
 <p data-en="STATUS · v1 2026-11-29 — OpenClassics is now the home of the path: life → insight → classic. The Lives play inside Dawn Buddha and expand automatically every week from the expansion queue; classics chapters join them queue by queue. Founded as a Dawn flagship programme on 2026-11-21; the path doctrine (life first, classics after) set by Hector on 2026-11-29."
    data-zh="現況 · v1 2026-11-29 — OpenClassics 而家係條路嘅屋企：一生 → 感悟 → 經典。眾生命喺 Dawn Buddha 入面玩，每週由拓展隊列自動生長；經典章節逐隊加入。2026-11-21 立為 Dawn 旗艦計劃；「先一生、後經典」路徑由 Hector 於 2026-11-29 定立。"></p>
 
-<footer>
-<p data-en="OpenClassics is a Dawn Studio programme in Open School — free forever, for everyone. The Lives play at " data-zh="OpenClassics 係 Dawn Studio 喺開放學校嘅計劃 — 永遠免費，俾所有人。眾生命喺呢度玩："></p>
-<p><a id="footDb" href="https://dawnbuddha.dawnstudio.app/">Dawn Buddha — 眾生命 The Lives</a> · <a href="https://dawnstudio.app/">Dawn Studio</a></p>
-</footer>
+
 </main>
+<!--dawn-chrome:footer-->
+<footer class="dawn-footer" data-dawn-chrome="footer" style="--dawn-accent:#e8b34b;--dawn-max:724px;--dawn-pad:18px">
+  <div class="dawn-footer__inner">
+    <p class="dawn-footer__product"><strong>OpenClassics</strong> · <span data-en="OpenClassics is a Dawn Studio programme in Open School — free forever, for everyone. The Lives play at " data-zh="OpenClassics 係 Dawn Studio 喺開放學校嘅計劃 — 永遠免費，俾所有人。眾生命喺呢度玩："></span><a id="footDb" href="https://dawnbuddha.dawnstudio.app/">Dawn Buddha — 眾生命 The Lives</a></p>
+    <nav class="dawn-footer__fleet" aria-label="Dawn Studio"><a href="https://dawnstudio.app/">Dawn Studio</a><a href="https://dawnstudio.app/apps">Apps</a><a href="https://dawnstudio.app/games">Games</a><a href="https://dawnstudio.app/open">Open Series</a><a href="https://dawnstudio.app/blog">Blog</a><a href="https://dawnstudio.app/changelog">Changelog</a><a href="https://dawnstudio.app/privacy">Privacy</a></nav>
+    <p class="dawn-footer__legal">© 2026 Dawn Studio · Built in the open by one human + AI</p>
+  </div>
+</footer>
+<!--/dawn-chrome:footer-->
 <script>
 var L="en";try{var _p=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dawn-lang");if(_p==="zh"||_p==="en"){L=_p;localStorage.setItem("dawn-lang",L)}}catch(e){}
 function DB(id){return "https://dawnbuddha.dawnstudio.app/?life="+id+"&lang="+L}

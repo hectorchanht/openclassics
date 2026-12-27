@@ -1,14 +1,10 @@
 # OpenClassics
 
-**OpenClassics** — the Dawn academy of the world's classics, entered the human
-way: **live the life first, then read their classics** （先活一生，再讀其經）.
+**[繁體中文](README.md) | [English](README.en.md)**
 
-- Canonical home: https://openclassics.dawnstudio.app/
-- The Lives play inside [Dawn Buddha](https://dawnbuddha.dawnstudio.app/)
-  (deep links `?life=<id>`); classics chapters join via the Dawn Buddha
-  expansion queue, worked automatically every week.
-- Founded as a Dawn flagship programme 2026-11-21 (Hector); the path doctrine
-  — life → insight → classic, a saint a month — set by Hector 2026-11-29.
-- Status: v1.2 (2026-12-20) — path home: Saint of the Month, 10 Lives (Saint Paul
-  added 2026-12-20, 10 chapters, with his Letters on the Classics shelf),
-  9 Classics with their unlocking order. Bilingual EN/繁中. Free forever.
+**OpenClassics**：Dawn 的世界經典學院，以人的方式進入經典：**先活一生，再讀其經**（live the life first, then read their classics）。
+
+- 正式網址：https://openclassics.dawnstudio.app/
+- 各個「人生」在 [Dawn Buddha](https://dawnbuddha.dawnstudio.app/) 內遊玩（deep link `?life=<id>`）；經典章節經 Dawn Buddha 的擴充隊列加入，每星期自動推進。
+- 2026-11-21 由 Hector 創立為 Dawn 旗艦計劃；路徑準則「人生 → 領悟 → 經典，每月一位聖人」由 Hector 於 2026-11-29 訂立。
+- 狀態：v1.2（2026-12-20）：路徑主頁：每月聖人、10 個人生（聖保羅於 2026-12-20 加入，共 10 章，其書信已放上經典書架）、9 部經典及其解鎖次序。雙語 EN/繁中。永久免費。

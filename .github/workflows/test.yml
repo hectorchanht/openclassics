@@ -1,0 +1,16 @@
+name: test
+# Red = a push dropped shared work (Chinese README, dawn-chrome) or broke a shelf link.
+# Usual cause: files built from an old copy. Start again from the live main.
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test test/*.test.js

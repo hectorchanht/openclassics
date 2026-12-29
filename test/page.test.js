@@ -21,8 +21,8 @@ class El {
   find(tag) { return this.children.find((c) => c.tag === tag); }
 }
 
-function open({ search = "", store = {}, storageBlocked = false, dnt = null, now = "2026-12-15T12:00:00", edit = (s) => s } = {}) {
-  const ids = {}, bilingual = [], handlers = {}, beacons = [], ticks = [];
+function open({ search = "", store = {}, storageBlocked = false, dnt = null, now = "2026-12-15T12:00:00", edit = (s) => s, beacon = "ok", width = 320, uuid = true } = {}) {
+  const ids = {}, bilingual = [], handlers = {}, beacons = [], posts = [], ticks = [];
   for (const m of html.replace(/<script[\s\S]*?<\/script>/g, "").matchAll(/<([a-z][a-z0-9]*)\b([^>]*)>/g)) {
     const attrs = Object.fromEntries([...m[2].matchAll(/([\w-]+)="([^"]*)"/g)].map((a) => [a[1], a[2]]));
     const el = new El(m[1], attrs);
@@ -44,19 +44,20 @@ function open({ search = "", store = {}, storageBlocked = false, dnt = null, now
       querySelectorAll: (s) => { assert.equal(s, "[data-en]"); return bilingual; },
       getElementById: (id) => ids[id] ?? null, createElement: (t) => new El(t), addEventListener: on,
     },
-    navigator: { doNotTrack: dnt, sendBeacon: (url, blob) => { beacons.push({ url, body: JSON.parse(blob.text) }); return true; } },
+    navigator: { doNotTrack: dnt, sendBeacon: beacon === "missing" ? undefined : (url, blob) => { if (beacon === "refused") return false; beacons.push({ url, body: JSON.parse(blob.text) }); return true; } },
     Blob: class { constructor(parts) { this.text = parts.join(""); } },
     Date: class extends Date { constructor(...a) { super(...(a.length ? a : [clock.now])); } static now() { return clock.now; } },
     setInterval: (fn) => ticks.push(fn), clearInterval: () => {},
-    fetch: () => { throw new Error("unexpected fetch"); },
-    crypto: { randomUUID: () => crypto.randomUUID() },
-    URL, URLSearchParams, innerWidth: 320, addEventListener: on,
+    fetch: (url, init) => { if (beacon === "ok") throw new Error("unexpected fetch"); posts.push({ url, init, body: JSON.parse(init.body) }); return Promise.reject(new Error("offline")); },
+    crypto: uuid ? { randomUUID: () => crypto.randomUUID() } : {},
+    URL, URLSearchParams, innerWidth: width, addEventListener: on,
   };
   w.window = w;
   vm.createContext(w);
   for (const s of scripts) vm.runInContext(edit(s), w);
   return {
-    w, ids, bilingual, store, beacons, clock,
+    w, ids, bilingual, store, beacons, posts, clock,
+    tick: () => ticks.forEach((fn) => fn()),
     toggle: () => ids.langBtn.onclick(),
     fire: (type, ev = {}) => (handlers[type] || []).forEach((fn) => fn(ev)),
     sent: () => { w.DA.flush(); return beacons.flatMap((b) => b.body.batch); },
@@ -176,6 +177,81 @@ test("analytics: blocked storage does not break the page", () => {
   const p = open({ storageBlocked: true });
   assert.ok(p.ids.livesGrid.children.length > 0);
   assert.equal(p.sent()[0].event, "session_start");
+});
+
+test("every card and the month box show their full text in the current language", () => {
+  const p = open();
+  const { LIVES, CLASSICS } = p.w;
+  for (const [lang, S, walk, begin] of [["en", "En", "Walk this life →", "Begin this month's life →"], ["zh", "Zh", "行呢個生命 →", "開始本月生命 →"]]) {
+    if (lang === "zh") p.toggle();
+    const text = (card, cls) => card.children.find((c) => c.className === cls)?.textContent;
+    LIVES.forEach((v, i) => {
+      const card = p.ids.livesGrid.children[i];
+      assert.equal(text(card, "tag"), v["tag" + S]); assert.equal(text(card, "ess"), v[lang + "E"]); assert.equal(card.find("a").textContent, walk);
+    });
+    CLASSICS.forEach((c, i) => {
+      const card = p.ids.classicsGrid.children[i];
+      assert.equal(text(card, "tag"), c["tag" + S]); assert.equal(text(card, "ess"), c[lang + "E"]); assert.equal(text(card, "quote"), c["q" + S]);
+    });
+    const saint = LIVES.find((v) => v[lang] === p.ids.monthName.textContent);
+    assert.equal(p.ids.monthLine.textContent, saint[lang + "E"]);
+    assert.equal(p.ids.monthBtn.textContent, begin);
+    assert.equal(p.ids.monthBtn.href, `https://dawnbuddha.dawnstudio.app/?life=${saint.id}&lang=${lang}`);
+  }
+});
+
+test("analytics: when sendBeacon is missing or refuses, the same events go by fetch, and being offline is harmless", async () => {
+  for (const beacon of ["missing", "refused"]) {
+    const p = open({ beacon });
+    p.w.DA.flush();
+    assert.equal(p.posts.length, 1, beacon);
+    const { url, init, body } = p.posts[0];
+    assert.equal(url, "https://us.i.posthog.com/batch/");
+    assert.equal(init.method, "POST"); assert.equal(init.keepalive, true);
+    assert.deepEqual(body.batch.map((e) => e.event), ["session_start", "pageview"]);
+  }
+  await new Promise((r) => setImmediate(r)); // an unhandled rejection would fail this test
+});
+
+test("analytics: events go out at ten queued, on the timer and when the tab is hidden, each exactly once", () => {
+  const p = open(), names = () => p.beacons.flatMap((b) => b.body.batch.map((e) => e.event)); // two queued at load
+  for (let i = 1; i <= 7; i++) p.w.DA.track("e" + i);
+  assert.equal(p.beacons.length, 0, "nine queued: not sent yet");
+  p.w.DA.track("e8"); assert.equal(names().length, 10);
+  p.w.DA.track("timer"); p.tick(); assert.equal(names().at(-1), "timer");
+  p.w.DA.track("hidden"); p.fire("visibilitychange"); assert.equal(names().length, 11, "still visible: not sent");
+  p.w.document.visibilityState = "hidden"; p.fire("visibilitychange"); assert.equal(names().at(-1), "hidden");
+  const requests = p.beacons.length;
+  p.tick(); assert.equal(p.beacons.length, requests, "an empty queue makes no request");
+  assert.equal(new Set(names()).size, names().length, "no event sent twice");
+});
+
+test("analytics: an event carries only the documented fields, never the query string", () => {
+  const p = open({ search: "?lang=en&email=someone@example.com" }), ev = p.sent();
+  const common = ["$lib", "$lib_version", "game", "game_version", "is_returning", "lang", "platform", "product_type", "session_id"];
+  for (const e of ev) {
+    assert.deepEqual(Object.keys(e).sort(), ["distinct_id", "event", "properties", "timestamp"]);
+    assert.deepEqual(Object.keys(e.properties).filter((k) => !common.includes(k)), e.event === "pageview" ? ["page"] : []);
+  }
+  assert.equal(ev.find((e) => e.event === "pageview").properties.page, "/");
+  assert.ok(!JSON.stringify(p.beacons).includes("example.com"));
+});
+
+test("analytics: opting back in works from the next visit, under a new id", () => {
+  const first = open(), id = first.store["dawn-anon-id"];
+  first.w.DA.setOptOut(true);
+  first.w.DA.setOptOut(false);
+  assert.equal(first.store["dawn-analytics-off"], undefined);
+  const next = open({ store: first.store }).sent();
+  assert.equal(next[0].event, "session_start");
+  assert.notEqual(next[0].distinct_id, id);
+});
+
+test("analytics: screen size classes, and a valid id in a browser without randomUUID", () => {
+  for (const [width, want] of [[320, "mobile"], [640, "mobile"], [641, "tablet"], [1024, "tablet"], [1025, "desktop"]]) {
+    assert.equal(open({ width }).sent()[0].properties.platform, want, String(width));
+  }
+  assert.match(open({ uuid: false }).store["dawn-anon-id"], /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 });
 
 test("BUG: <html lang> follows the language toggle", { todo: "apply() never sets document.documentElement.lang" }, () => {

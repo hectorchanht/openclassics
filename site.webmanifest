@@ -1,1 +1,29 @@
-{"name": "OpenClassics", "short_name": "OpenClassics", "icons": [{"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"}], "theme_color": "#0a0a0b", "background_color": "#0a0a0b", "display": "standalone"}
+{
+  "name": "OpenClassics",
+  "short_name": "OpenClassics",
+  "description": "OpenClassics is the Dawn academy of the world's classics, entered the human way: first live a saint's life in first person, feel it, learn from it — then open their classic. Buddha, Laozi, Huineng, Jesus, Moses and more. Free forever.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0b0b10",
+  "background_color": "#0b0b10",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

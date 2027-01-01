@@ -74,6 +74,7 @@ footer.dawn-footer[data-dawn-chrome]{margin-top:48px;padding-top:26px;padding-bo
 .dawn-footer[data-dawn-chrome] .dawn-footer__legal{opacity:.6}
 </style>
 <!--/dawn-chrome:style-->
+<script src="https://dawnstudio.app/lib/dawn-lang/v1/dawn-lang.js" data-langs="en,zh" data-click="#langBtn"></script>
 </head>
 <body>
 <!--dawn-chrome:header-->
@@ -163,6 +164,7 @@ var CLASSICS=[
 {life:null,en:"Bhagavad Gita",zh:"薄伽梵歌",enE:"A charioteer, a warrior who cannot lift his bow, and the teaching of action without attachment. Krishna's course is in preparation.",zhE:"一個車夫、一個舉唔起弓嘅戰士、同「行動而不執著」嘅教法。黑天嘅課程準備中。",qEn:"“You have a right to your actions, but never to their fruits.”",qZh:"「你有權行動，但永遠無權要佢嘅果。」",tagEn:"HINDUISM · LIFE IN PREPARATION",tagZh:"印度教 · 生命準備中"}];
 function lifeName(id){for(var i=0;i<LIVES.length;i++)if(LIVES[i].id===id)return LIVES[i];return null}
 function apply(){
+  document.documentElement.lang=L==="zh"?"zh-Hant":"en";
  document.querySelectorAll("[data-en]").forEach(function(el){el.textContent=L==="en"?el.getAttribute("data-en"):el.getAttribute("data-zh")});
  document.getElementById("langBtn").textContent=L==="en"?"繁中":"EN";
  var lg=document.getElementById("livesGrid");lg.innerHTML="";

@@ -12,6 +12,7 @@
     "/favicon.ico",
     "/favicon.svg",
     "/og.png",
-    "/site.webmanifest"
+    "/site.webmanifest",
+    "/sw.js"
   ]
 }

@@ -2,5 +2,6 @@
   "host": "openclassics.dawnstudio.app",
   "functions": [],
   "private": [],
-  "public": {}
+  "public": {},
+  "offline": true
 }

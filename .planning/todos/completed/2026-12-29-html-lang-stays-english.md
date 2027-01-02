@@ -14,3 +14,7 @@ source: .planning/audits/drift-2026-12-29.md (finding 4)
 ## Solution
 
 In `apply()`, set `document.documentElement.lang` to `en` or `zh-Hant` (or `zh-HK`, as the copy is Cantonese). Then drop the `todo` flag. The first analytics events are sent after `apply()`, so they will be right too.
+
+## Done
+
+Fixed in `d1c1422` (2026-12-31). The test in `test/page.test.js` lost its `todo` mark on 2027-01-01 and now guards it.

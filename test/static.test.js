@@ -2,18 +2,9 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
+const { read, pngSize } = require("./helpers.js");
 
-const root = path.join(__dirname, "..");
-const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 const HOME = `https://${JSON.parse(read("dawn-publish.json")).host}/`;
-const pngSize = (f) => {
-  const b = fs.readFileSync(path.join(root, f));
-  assert.equal(b.toString("latin1", 1, 4), "PNG", f);
-  return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`;
-};
-
 test("home page: title, description, canonical and share card are present and agree", () => {
   const head = read("index.html").split("</head>")[0];
   const meta = (k) => {

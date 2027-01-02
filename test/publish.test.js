@@ -6,17 +6,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const root = path.join(__dirname, "..");
-const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
-
-// Pages bundles the bare JSON imports; Node needs them inlined.
-async function middleware(config = read("dawn-publish.json")) {
-  const src = read("functions/_middleware.js")
-    .replace(/^import routes from .*$/m, () => `const routes = ${read("_routes.json")};`)
-    .replace(/^import config from .*$/m, () => `const config = ${config};`);
-  assert.doesNotMatch(src, /^import /m, "an import this test does not inline was added");
-  return import("data:text/javascript," + encodeURIComponent(src));
-}
+const { root, read, middleware } = require("./helpers.js");
 
 function call(mod, pathname, method = "GET") {
   const asked = [];

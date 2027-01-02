@@ -1,68 +1,9 @@
-// OpenClassics page behaviour: runs the real inline scripts of index.html in a small fake
-// browser (no dependency). Covers language, shelves, saint of the month, analytics consent.
+// OpenClassics page behaviour, in the fake browser of helpers.js. Covers language, shelves, saint of the month, analytics consent.
 // `todo` tests are known product bugs: they report without failing CI. Run: node --test test/
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const vm = require("node:vm");
-
-const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-const HOST = "https://openclassics.dawnstudio.app";
-
-class El {
-  constructor(tag, attrs = {}) { this.tag = tag; this.attrs = attrs; this.children = []; this.className = ""; this.textContent = ""; this.href = ""; this.parentNode = null; }
-  getAttribute(k) { return this.attrs[k] ?? null; }
-  appendChild(c) { this.children.push(c); c.parentNode = this; return c; }
-  set innerHTML(v) { assert.equal(v, "", "fake DOM only supports clearing"); this.children = []; }
-  closest(sel) { assert.equal(sel, "a[href]"); for (let e = this; e; e = e.parentNode) if (e.tag === "a" && e.href) return e; return null; }
-  find(tag) { return this.children.find((c) => c.tag === tag); }
-}
-
-function open({ search = "", store = {}, storageBlocked = false, dnt = null, now = "2026-12-15T12:00:00", edit = (s) => s, beacon = "ok", width = 320, uuid = true } = {}) {
-  const ids = {}, bilingual = [], handlers = {}, beacons = [], posts = [], ticks = [];
-  for (const m of html.replace(/<script[\s\S]*?<\/script>/g, "").matchAll(/<([a-z][a-z0-9]*)\b([^>]*)>/g)) {
-    const attrs = Object.fromEntries([...m[2].matchAll(/([\w-]+)="([^"]*)"/g)].map((a) => [a[1], a[2]]));
-    const el = new El(m[1], attrs);
-    if (attrs.id) ids[attrs.id] = el;
-    if ("data-en" in attrs) bilingual.push(el);
-  }
-  const on = (type, fn) => (handlers[type] ||= []).push(fn);
-  const blocked = () => { if (storageBlocked) throw new Error("storage blocked"); };
-  const clock = { now: new Date(now).getTime() };
-  const w = {
-    location: { search, pathname: "/", href: HOST + "/" + search, host: new URL(HOST).host },
-    localStorage: {
-      getItem: (k) => { blocked(); return store[k] ?? null; },
-      setItem: (k, v) => { blocked(); store[k] = String(v); },
-      removeItem: (k) => { blocked(); delete store[k]; },
-    },
-    document: {
-      documentElement: { lang: html.match(/<html lang="([^"]+)"/)[1] }, visibilityState: "visible",
-      querySelectorAll: (s) => { assert.equal(s, "[data-en]"); return bilingual; },
-      getElementById: (id) => ids[id] ?? null, createElement: (t) => new El(t), addEventListener: on,
-    },
-    navigator: { doNotTrack: dnt, sendBeacon: beacon === "missing" ? undefined : (url, blob) => { if (beacon === "refused") return false; beacons.push({ url, body: JSON.parse(blob.text) }); return true; } },
-    Blob: class { constructor(parts) { this.text = parts.join(""); } },
-    Date: class extends Date { constructor(...a) { super(...(a.length ? a : [clock.now])); } static now() { return clock.now; } },
-    setInterval: (fn) => ticks.push(fn), clearInterval: () => {},
-    fetch: (url, init) => { if (beacon === "ok") throw new Error("unexpected fetch"); posts.push({ url, init, body: JSON.parse(init.body) }); return Promise.reject(new Error("offline")); },
-    crypto: uuid ? { randomUUID: () => crypto.randomUUID() } : {},
-    URL, URLSearchParams, innerWidth: width, addEventListener: on,
-  };
-  w.window = w;
-  vm.createContext(w);
-  for (const s of scripts) vm.runInContext(edit(s), w);
-  return {
-    w, ids, bilingual, store, beacons, posts, clock,
-    tick: () => ticks.forEach((fn) => fn()),
-    toggle: () => ids.langBtn.onclick(),
-    fire: (type, ev = {}) => (handlers[type] || []).forEach((fn) => fn(ev)),
-    sent: () => { w.DA.flush(); return beacons.flatMap((b) => b.body.batch); },
-  };
-}
+const { HOST, El, open } = require("./helpers.js");
 
 test("first visit is English; the button flips every bilingual text to Chinese and back", () => {
   const p = open();
@@ -254,9 +195,14 @@ test("analytics: screen size classes, and a valid id in a browser without random
   assert.match(open({ uuid: false }).store["dawn-anon-id"], /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 });
 
-test("BUG: <html lang> follows the language toggle", { todo: "apply() never sets document.documentElement.lang" }, () => {
-  const p = open(); p.toggle();
-  assert.match(p.w.document.documentElement.lang, /^zh/);
+test("<html lang> follows the language at load and on every toggle, and analytics records it", () => {
+  const p = open(), lang = () => p.w.document.documentElement.lang;
+  assert.equal(lang(), "en");
+  p.toggle(); assert.equal(lang(), "zh-Hant");
+  p.toggle(); assert.equal(lang(), "en");
+  const zh = open({ store: { "dawn-lang": "zh" } });
+  assert.equal(zh.w.document.documentElement.lang, "zh-Hant");
+  assert.ok(zh.sent().every((e) => e.properties.lang === "zh-Hant"));
 });
 
 test("BUG: adding a life does not swap this month's saint", { todo: "index is month % LIVES.length" }, () => {
@@ -273,4 +219,11 @@ test("BUG: leaving the page sends session_end and the events still queued", { to
   const ev = p.beacons.flatMap((b) => b.body.batch);
   assert.deepEqual(ev.map((e) => e.event), ["session_start", "pageview", "session_end"]);
   assert.equal(ev[2].properties.duration_bucket, "60-300");
+});
+
+test("BUG: a saved Simplified Chinese choice survives a visit", { todo: "the page knows only zh and en, so its button writes zh over zh-Hans" }, () => {
+  const p = open({ store: { "dawn-lang": "zh-Hans" } });
+  if (p.w.L !== "zh") p.toggle(); // the shared dawn-lang.js presses #langBtn when the page shows another language
+  assert.equal(p.w.L, "zh");
+  assert.equal(p.store["dawn-lang"], "zh-Hans", "links carry this to the next Dawn app");
 });
